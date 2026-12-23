@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c2410c"><title>ForgeCraft</title>
+<style>
+:root{--ink:#292524;--muted:#78716c;--line:#e7e1d8;--accent:#c2410c}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#fff7ed,#f8fafc 55%,#fefce8);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{width:min(1100px,calc(100% - 28px));margin:auto;padding:28px 0 44px}
+header,.brand,.intro,.toolbar,.actions,.stats,.stage,.switch,.sheet-head,.footer,.color-cell{display:flex;align-items:center}
+header,.intro,.toolbar,.sheet-head,.footer{justify-content:space-between;gap:14px}
+.brand{gap:13px}.logo{width:50px;height:50px;border-radius:16px;background:var(--accent);color:white;display:grid;place-items:center;font-size:26px}
+h1{font-size:clamp(1.5rem,4vw,2.2rem);line-height:1;margin:0;letter-spacing:-.04em}.subtitle{color:var(--muted);margin:6px 0 0}
+.pill{font-size:.75rem;font-weight:800;color:#9a3412;background:#ffedd5;border:1px solid #fed7aa;border-radius:99px;padding:8px 12px}
+.intro,.sheet{background:white;border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 32px #442d1910}
+.intro{padding:18px 20px;margin-top:22px}.intro strong{display:block;margin-bottom:4px}.intro p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.45}
+.stage{gap:10px;flex-wrap:wrap}.stage-label{font-size:.75rem;color:var(--muted);font-weight:800}.switch{background:#f5f5f4;border:1px solid var(--line);padding:4px;border-radius:12px}
+.switch button{border:0;background:transparent;padding:9px 12px;border-radius:9px;font:inherit;font-weight:750;color:#57534e;cursor:pointer}.switch button.active{background:white;color:#9a3412;box-shadow:0 2px 7px #0001}
+.toolbar{margin:18px 0;flex-wrap:wrap}.actions,.stats{gap:9px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:white;color:var(--ink);border-radius:11px;padding:10px 14px;font:inherit;font-weight:750;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:white}.btn.danger{color:#b91c1c;border-color:#fecaca;background:#fffafa}
+.stat{background:#ffffffbb;border:1px solid var(--line);border-radius:11px;padding:8px 11px;color:var(--muted);font-size:.82rem}.stat b{color:var(--ink);margin-right:4px}
+.sheet{overflow:hidden}.sheet-head{padding:17px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}.sheet-head h2{font-size:1.05rem;margin:0}.sheet-head span{font-size:.82rem;color:var(--muted)}
+.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:650px}th{text-align:left;background:#faf8f4;color:#78716c;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;padding:13px}
+td{padding:10px 13px;border-top:1px solid #f0ece6;vertical-align:middle}td input,td select{width:100%;min-width:105px;border:1px solid var(--line);border-radius:9px;padding:10px;background:white;color:var(--ink);font:inherit;font-size:.9rem}
+td.name-cell input{min-width:145px;font-weight:700}.color-cell{gap:8px}.swatch{width:24px;height:24px;flex:0 0 24px;border-radius:7px;border:1px solid #0002;background:repeating-conic-gradient(#eee 0 25%,white 0 50%) 0/10px 10px}.swatch.known{background:var(--swatch)}
+.delete{border:0;background:#fff1f2;color:#be123c;width:34px;height:34px;border-radius:9px;font-size:19px;cursor:pointer}
+.empty{text-align:center;padding:42px 16px;color:var(--muted)}.empty strong{display:block;color:var(--ink);margin:7px 0}
+.footer{padding:14px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:.82rem;flex-wrap:wrap}
+.note{margin-top:14px;padding:13px 15px;background:#fff7ed;border:1px solid #fed7aa;border-radius:13px;color:#7c2d12;font-size:.85rem;line-height:1.45}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);opacity:0;background:#292524;color:white;padding:11px 16px;border-radius:11px;transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+[hidden]{display:none!important}
+@media(max-width:700px){.wrap{padding-top:18px}.pill{display:none}.intro{align-items:flex-start;flex-direction:column}.stage{width:100%;justify-content:space-between}.actions{width:100%}.actions .btn{flex:1}.stats{width:100%}.stat{flex:1;text-align:center}.footer{align-items:flex-start}}
+</style></head>
+<body><main class="wrap">
+<header><div class="brand"><div class="logo">✦</div><div><h1>ForgeCraft</h1><p class="subtitle">Class colour organiser</p></div></div><span class="pill">OFFLINE · AUTO-SAVING</span></header>
+<section class="intro"><div><strong>Participant colours</strong><p>Enter each participant's base, name and spinner colours together. You can fill in any colour whenever it is ready.</p></div></section>
+<div class="toolbar"><div class="actions"><button type="button" class="btn primary" id="addOne">＋ Add row</button><button type="button" class="btn" id="bulkToggle">＋ Add in bulk</button><button type="button" class="btn" id="export">↓ Export CSV</button></div><div class="stats"><span class="stat"><b id="total">0</b> participants</span><span class="stat"><b id="filled">0</b> completed in this stage</span></div></div>
+<section id="bulkPanel" hidden style="margin:-4px 0 18px;padding:16px 18px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px #442d190a">
+  <label for="bulkNames" style="display:block;font-weight:750;margin-bottom:6px">Enter participant names</label>
+  <p style="margin:0 0 10px;color:var(--muted);font-size:.86rem">Type or paste one name per line. Each name will become its own row.</p>
+  <textarea id="bulkNames" rows="6" placeholder="e.g.&#10;Alicia&#10;Benjamin&#10;Chloe" style="width:100%;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit"></textarea>
+  <div style="display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:10px">
+    <button type="button" class="btn" id="bulkCancel">Cancel</button>
+    <button type="button" class="btn primary" id="bulkAdd">Add names</button>
+  </div>
+</section>
+<section class="sheet"><div class="sheet-head"><h2 id="tableTitle">Class list · Main colours</h2><span id="tableHint">Fill in the colours as they are confirmed.</span></div><div class="table-wrap"><table><thead id="thead"></thead><tbody id="rows"></tbody></table><div class="empty" id="empty"><div style="font-size:36px">🎨</div><strong>Your class sheet is ready</strong>Add a row to start entering participant colours.</div></div><div class="footer"><span>Changes are saved automatically on this device.</span><button type="button" class="btn danger" id="clear">Clear sheet / New class</button></div></section>
+<div class="note" id="note">Tip: Leave Spinner colour blank for now. Switch to <b>② Spinner colours</b> when you're ready to collate them later.</div>
+</main><div class="toast" id="toast" role="status"></div><div id="fatal" style="display:none;position:fixed;inset:auto 12px 12px;background:#7f1d1d;color:white;padding:14px;border-radius:12px;z-index:99;font:14px system-ui"></div>
+<script>
+(()=>{
+"use strict";
+const KEY="forgecraft-3d-colours-v1", $=id=>document.getElementById(id);
+let data=[],toastTimer;
+const id=()=>"p-"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){notify("Could not save. Please export a CSV backup.")}}
+function notify(s){$("toast").textContent=s;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2200)}
+function validColour(s){let x=new Option().style;x.color="";x.color=s.trim();return s.trim()&&x.color?s.trim():""}
+function swatch(s){let c=validColour(s);return `<span class="swatch ${c?"known":""}" ${c?`style="--swatch:${esc(c)}"`:""}></span>`}
+function counts(){
+ $("total").textContent=data.length;
+ $("filled").textContent=data.filter(p=>p.name.trim()&&p.base&&p.nameColour.trim()&&p.spinner.trim()).length;
+}
+function render(){
+ $("tableTitle").textContent="Class list · All colours";
+ $("tableHint").textContent="Enter or update each colour whenever it is confirmed.";
+ $("note").innerHTML="Tip: You can fill in Spinner colour at the same time as the other colours, or leave it blank and return to it later.";
+ $("thead").innerHTML='<tr><th>No.</th><th>Participant name</th><th>Base colour</th><th>Name colour</th><th>Spinner colour</th><th>Remove</th></tr>';
+ $("rows").innerHTML=data.map((p,i)=>
+ `<tr data-id="${esc(p.id)}"><td>${i+1}</td>
+ <td class="name-cell"><input data-field="name" aria-label="Participant name" placeholder="Enter name" value="${esc(p.name)}"></td>
+ <td><select data-field="base" aria-label="Base colour"><option value="">Choose…</option><option ${p.base==="Black"?"selected":""}>Black</option><option ${p.base==="White"?"selected":""}>White</option></select></td>
+ <td><div class="color-cell">${swatch(p.nameColour)}<input data-field="nameColour" aria-label="Name colour" placeholder="Type name colour" value="${esc(p.nameColour)}"></div></td>
+ <td><div class="color-cell">${swatch(p.spinner)}<input data-field="spinner" aria-label="Spinner colour" placeholder="Type spinner colour" value="${esc(p.spinner)}"></div></td>
+ <td><button class="delete" data-delete="${esc(p.id)}" aria-label="Remove participant">×</button></td></tr>`
+ ).join("");
+ $("empty").hidden=data.length>0;counts();
+}
+function add(n){for(let i=0;i<n;i++)data.push({id:id(),name:"",base:"",nameColour:"",spinner:""});save();render();let a=$("rows").querySelectorAll('[data-field="name"]');a[a.length-n]?.focus()}
+$("rows").addEventListener("input",e=>{let f=e.target.dataset.field;if(!f)return;let p=data.find(x=>x.id===e.target.closest("tr").dataset.id);if(!p)return;p[f]=e.target.value;save();if(f==="nameColour"||f==="spinner"){let holder=e.target.closest(".color-cell"),old=holder.querySelector(".swatch");old.outerHTML=swatch(e.target.value)}counts()});
+$("rows").addEventListener("change",e=>{let f=e.target.dataset.field;if(!f)return;let p=data.find(x=>x.id===e.target.closest("tr").dataset.id);if(p){p[f]=e.target.value;save();counts()}});
+$("rows").addEventListener("click",e=>{let del=e.target.dataset.delete;if(del){data=data.filter(p=>p.id!==del);save();render();notify("Participant removed")}});
+$("addOne").onclick=()=>add(1);
+$("bulkToggle").onclick=()=>{$("bulkPanel").hidden=!$("bulkPanel").hidden;if(!$("bulkPanel").hidden)$("bulkNames").focus()};
+$("bulkCancel").onclick=()=>{$("bulkPanel").hidden=true;$("bulkNames").value=""};
+$("bulkAdd").onclick=()=>{
+ const names=$("bulkNames").value.split(/\r?\n/)
+  .map(line=>line.trim())
+  .filter(Boolean)
+  .map(line=>{
+    // Remove surrounding quotes, while keeping the name itself.
+    if ((line.startsWith('"') && line.endsWith('"')) ||
+        (line.startsWith("'") && line.endsWith("'"))) {
+      line = line.slice(1, -1).trim();
+    }
+    return line;
+  })
+  .filter(Boolean);
+ if(!names.length){notify("Enter at least one name first");$("bulkNames").focus();return}
+ names.forEach(name=>data.push({id:id(),name,base:"",nameColour:"",spinner:""}));
+ save();render();$("bulkNames").value="";$("bulkPanel").hidden=true;
+ notify(names.length+" participant"+(names.length===1?"":"s")+" added");
+};
+
+$("clear").onclick=()=>{if(!data.length){notify("The sheet is already empty");return}if(confirm("Clear all participants and start a new class? This cannot be undone. Export a CSV first if you want to keep a copy.")){data=[];save();render();notify("New class sheet ready")}};
+$("export").onclick=()=>{let rows=[["Participant Name","Base Colour","Name Colour","Spinner Colour"],...data.map(p=>[p.name,p.base,p.nameColour,p.spinner])];let csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");let url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));let a=document.createElement("a");a.href=url;a.download="forgecraft-3d-colours.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);notify("CSV exported")};
+try{let saved=JSON.parse(localStorage.getItem(KEY)||"[]");if(Array.isArray(saved))data=saved.map(p=>({id:String(p.id||id()),name:String(p.name||""),base:["Black","White"].includes(p.base)?p.base:"",nameColour:String(p.nameColour||""),spinner:String(p.spinner||p.spinnerColour||"")}))}catch(e){data=[]}
+render();
+})();
+</script></body></html>
